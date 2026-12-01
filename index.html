@@ -29,7 +29,7 @@ input[type=text], input[type=email], input[type=password], select { width:100%; 
 .btn { width:100%; padding:15px; border:none; border-radius:12px; background:var(--accent); color:var(--on-accent); font-weight:800; font-size:16px; cursor:pointer; margin-top:10px; }
 .hidden { display:none; }
 
-/* ===== Modules (style capture) ===== */
+/* ===== Modules ===== */
 .module-card { display:flex; gap:16px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px; margin-bottom:12px; cursor:pointer; transition:border-color .15s; }
 .module-card:hover { border-color:var(--c); }
 .icon-box { width:56px; height:56px; border-radius:16px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:color-mix(in srgb, var(--c) 18%, var(--card)); border:1px solid color-mix(in srgb, var(--c) 35%, transparent); color:var(--c); }
@@ -48,7 +48,7 @@ input[type=text], input[type=email], input[type=password], select { width:100%; 
 .ring .fg { stroke:var(--c); stroke-linecap:round; transition:stroke-dashoffset .6s; }
 .ring span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:600; color:var(--text); }
 
-/* ===== Examens (style capture) ===== */
+/* ===== Examens ===== */
 .exam-head { display:flex; justify-content:space-between; align-items:center; margin:28px 0 12px; }
 .exam-head a { color:var(--text); font-size:13px; text-decoration:none; font-weight:600; }
 .exam-box { background:var(--card); border:1px solid var(--line); border-radius:20px; overflow:hidden; }
@@ -61,6 +61,19 @@ input[type=text], input[type=email], input[type=password], select { width:100%; 
 .btn-start { display:flex; align-items:center; gap:6px; background:transparent; color:var(--text); border:1px solid var(--line); padding:8px 14px; border-radius:20px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; }
 .btn-start:hover { background:var(--hover); }
 .btn-start svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+
+/* ===== Minuteur & Page Examen ===== */
+#page-examen { max-width:680px; margin:0 auto; }
+.timer-bar { position:sticky; top:10px; z-index:90; background:var(--card); border:2px solid var(--accent); border-radius:16px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; box-shadow:0 8px 24px rgba(0,0,0,.35); }
+.timer-val { font-size:22px; font-weight:800; color:var(--accent); font-variant-numeric:tabular-nums; }
+.timer-val.urgent { color:#f87171; }
+.exam-q-card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:14px; }
+.exam-q-card h4 { font-size:15px; line-height:1.45; margin-bottom:12px; }
+.exam-opt { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; margin-top:8px; cursor:pointer; font-size:14px; }
+.exam-opt:hover { background:var(--hover); }
+.exam-opt.good { border-color:#22c55e; background:rgba(34,197,94,.12); }
+.exam-opt.bad { border-color:#ef4444; background:rgba(239,68,68,.12); }
+
 .topbar { position:relative; }
 .side-menu { position:absolute; top:100%; left:0; margin-top:8px; width:260px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:6px; z-index:50; box-shadow:0 10px 30px rgba(0,0,0,.5); }
 .side-item { display:flex; align-items:center; gap:12px; padding:13px 14px; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; }
@@ -68,7 +81,7 @@ input[type=text], input[type=email], input[type=password], select { width:100%; 
 .side-item:hover { background:var(--hover); }
 .modal { position:fixed; inset:0; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:16px; z-index:100; }
 .modal.hidden { display:none; }
-.modal-box { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px; width:100%; max-width:380px; }
+.modal-box { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px; width:100%; max-width:380px; max-height:90vh; overflow-y:auto; }
 .theme-opt { display:flex; align-items:center; gap:14px; padding:14px; border:1px solid var(--line); border-radius:14px; margin-top:10px; cursor:pointer; font-weight:600; }
 .theme-opt.active { border-color:var(--accent); background:var(--hover); }
 .sw { width:34px; height:34px; border-radius:10px; border:1px solid var(--line); flex-shrink:0; }
@@ -81,7 +94,6 @@ input[type=text], input[type=email], input[type=password], select { width:100%; 
 .tab.active { background:var(--accent); color:var(--on-accent); }
 .auth-msg { color:#f87171; font-size:13px; min-height:18px; margin-top:4px; line-height:1.4; }
 .auth-msg.ok { color:#16a34a; }
-.modal-box { max-height:90vh; overflow-y:auto; }
 .acc-info { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; }
 .acc-info span:first-child { color:var(--muted); }
 .acc-title { font-size:15px; font-weight:700; margin:18px 0 2px; }
@@ -162,27 +174,41 @@ input:disabled { opacity:.6; cursor:not-allowed; }
   <h2 class="sec">Modules</h2>
   <p class="small-note">Difficulté indicative fixée par l'équipe, à confirmer avec les étudiants.</p>
   <div id="modules-list"></div>
-  <div class="exam-head"><h2 class="sec" style="margin:0;">Examens complets</h2><a href="#" onclick="alert('Tous les examens ghadi y-jiw hna !'); return false;">Tous →</a></div>
-  <div class="exam-box"><div class="label">Examen</div><div id="examens-list"></div></div>
+  <div class="exam-head"><h2 class="sec" style="margin:0;">Examens complets</h2><a href="#" onclick="alert('Tous les examens sont listés ci-dessous !'); return false;">Tous →</a></div>
+  <div class="exam-box"><div class="label">Examen (Durée : 1h00 · Note sur 50)</div><div id="examens-list"></div></div>
   </div>
   <div class="col-right">
   <div class="exam-head"><h2 class="sec" style="margin:0;">🏆 Classement</h2><a href="#" onclick="openScore(); return false;">Voir tout →</a></div>
   <div class="exam-box"><div class="label" id="my-score-line">Ton score : 0 pt</div><div id="top-list"></div></div>
-  <div class="card"><h2>Waiting Room 💬</h2><p style="color:var(--muted); font-size:14px; margin:6px 0;">Bientôt en Step 2...</p><button class="btn" style="background:var(--btn2); color:var(--text);" onclick="alert('Waiting Room ghadi y-ji f Step 2 !')">Voir le Waiting Room</button></div>
+  <div class="card"><h2>Waiting Room 💬</h2><p style="color:var(--muted); font-size:14px; margin:6px 0;">Bientôt en Step 2...</p><button class="btn" style="background:var(--btn2); color:var(--text);" onclick="alert('Waiting Room disponible très bientôt !')">Voir le Waiting Room</button></div>
   </div></div>
-
-  
-
-  
-
-  
   <div style="text-align:center; margin-top:20px;"><button id="logout-btn" onclick="logout()" style="background:none; border:none; color:var(--muted); cursor:pointer;">Déconnexion</button></div>
 </div>
 
 <div id="page-module" class="hidden">
-  <div class="card"><h2 id="titre-module">Anatomie 1</h2><p style="color:var(--muted); margin:8px 0;">Cours, QCMs et Résumés</p><button class="btn" onclick="alert('QCMs ghadi n-zidohom f Step 3 !')">🎯 Commencer les QCMs</button><button class="btn" onclick="alert('Résumés ghadi n-zidohom mn be3d !')" style="background:var(--btn2); color:var(--text);">📝 Voir les Résumés</button><button class="btn" onclick="goDash()" style="background:var(--btn2); color:var(--text);">← Retour au Dashboard</button></div>
+  <div class="card"><h2 id="titre-module">Anatomie 1</h2><p style="color:var(--muted); margin:8px 0;">Cours, QCMs et Résumés</p><button class="btn" onclick="alert('QCMs disponibles prochainement !')">🎯 Commencer les QCMs</button><button class="btn" onclick="alert('Résumés disponibles prochainement !')" style="background:var(--btn2); color:var(--text);">📝 Voir les Résumés</button><button class="btn" onclick="goDash()" style="background:var(--btn2); color:var(--text);">← Retour au Dashboard</button></div>
+</div>
+
+<!-- ===== PAGE EXAMEN AVEC MINUTEUR 60 MIN & SCORE SUR 50 ===== -->
+<div id="page-examen" class="hidden">
+  <div class="timer-bar">
+    <div>
+      <div style="font-size:12px; color:var(--muted);" id="exam-active-title">Examen complet</div>
+      <div style="font-size:13px; font-weight:600;">⏱️ Temps restant (1h00)</div>
+    </div>
+    <div id="exam-timer-display" class="timer-val">60:00</div>
+  </div>
+  <div id="exam-result-banner" class="card hidden" style="border-color:var(--accent); text-align:center; margin-bottom:16px;">
+    <h2 id="exam-result-title">Résultat de l'examen</h2>
+    <div class="score-big"><span id="exam-score-50">0</span><small>/ 50</small></div>
+    <p id="exam-result-msg" class="small-note" style="margin-top:8px;"></p>
+  </div>
+  <div id="exam-questions-container"></div>
+  <button id="btn-submit-exam" class="btn" onclick="terminerExamen(false)">✅ Terminer et voir mon score / 50</button>
+  <button class="btn" style="background:var(--btn2); color:var(--text);" onclick="quitterExamen()">← Quitter l'examen</button>
 </div>
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <div id="reset-modal" class="modal hidden">
   <div class="modal-box">
@@ -249,7 +275,6 @@ input:disabled { opacity:.6; cursor:not-allowed; }
   </div>
 </div>
 <script>
-// progress = pourcentage (0 à 100) -> à mettre à jour quand tu auras le suivi des QCM
 const modules = [
   { nom:'Anatomie 1', color:'#ef4444', progress:0, cours:8, q:500, diff:'Difficile', note:4, cls:'diff-hard',
     icon:'<path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/>' },
@@ -265,11 +290,11 @@ const modules = [
     icon:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>' },
 ];
 const examens = [
-  { titre:'Anatomie 1 — Rattrapage 2025', tag:'Anatomie 1 • Rattrapage' },
-  { titre:'Anatomie 1 — Session normale 2025', tag:'Anatomie 1 • Session normale' },
-  { titre:'Biologie — Session normale 2025', tag:'Biologie • Session normale' },
+  { id:'anat1-rattrapage-2025', titre:'Anatomie 1 — Rattrapage 2025', module:'Anatomie 1', tag:'Anatomie 1 • Rattrapage' },
+  { id:'anat1-normale-2025', titre:'Anatomie 1 — Session normale 2025', module:'Anatomie 1', tag:'Anatomie 1 • Session normale' },
+  { id:'bio-normale-2025', titre:'Biologie — Session normale 2025', module:'Biologie cellulaire - Génétique', tag:'Biologie • Session normale' },
 ];
-const C = 2 * Math.PI * 20; // circonférence de l'anneau (r=20)
+const C = 2 * Math.PI * 20;
 function norm(t){ return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
 function coursDe(nom){ return (typeof MODULES_QCM!=='undefined' && MODULES_QCM[nom]) ? MODULES_QCM[nom].cours.map(c=>c.titre).join(' ') : ''; }
 function filtrer(liste,getTexte){
@@ -293,14 +318,133 @@ function render(){
   });
   document.getElementById('modules-list').innerHTML = h || '<p class="small-note">Aucun module trouvé.</p>';
   let e='';
-  filtrer(examens, x=>x.titre+" "+x.tag).forEach(x=>{
+  filtrer(examens, x=>x.titre+" "+x.tag).forEach((x, idx)=>{
     e+=`<div class="exam-item"><div><b>${x.titre}</b><div class="exam-tag"><i></i>${x.tag}</div></div>
-      <button class="btn-start" onclick="alert('Examen ghadi y-bda hna !')"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Commencer</button></div>`;
+      <button class="btn-start" onclick="lancerExamen(${idx})"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Commencer</button></div>`;
   });
   document.getElementById('examens-list').innerHTML = e || '<p class="small-note" style="padding:14px 16px;">Aucun examen trouvé.</p>';
 }
 render();
-// ===== Supabase (clé publishable : sans danger dans le code, la sécurité vient du RLS) =====
+
+// ===== LOGIQUE EXAMEN + MINUTEUR 60 MIN + SCORE SUR 50 =====
+let examTimer = null;
+let examSecRestantes = 3600;
+let examQuestionsActuelles = [];
+let examActuelObj = null;
+let examTermine = false;
+
+function lancerExamen(idx){
+  const ex = examens[idx];
+  if(!ex) return;
+  examActuelObj = ex;
+  examTermine = false;
+
+  // Récupérer jusqu'à 50 questions du module depuis MODULES_QCM (dans qcm.js)
+  let pool = [];
+  if(typeof MODULES_QCM !== 'undefined' && MODULES_QCM[ex.module]){
+    MODULES_QCM[ex.module].cours.forEach(c => {
+      if(Array.isArray(c.questions)) pool = pool.concat(c.questions);
+    });
+  }
+  examQuestionsActuelles = pool.slice(0, 50);
+
+  ["page-login","page-dash","page-module","page-faculte"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+  document.getElementById("page-examen").classList.remove("hidden");
+  document.getElementById("exam-active-title").textContent = ex.titre;
+  document.getElementById("exam-result-banner").classList.add("hidden");
+  document.getElementById("btn-submit-exam").classList.remove("hidden");
+
+  const container = document.getElementById("exam-questions-container");
+  if(examQuestionsActuelles.length === 0){
+    container.innerHTML = `<div class="card"><p>Aucune question disponible pour ce module dans <code>qcm.js</code> pour le moment.</p></div>`;
+  } else {
+    container.innerHTML = examQuestionsActuelles.map((q, qi) => {
+      const opts = (q.options || q.choix || []).map((opt, oi) => `
+        <label class="exam-opt" id="ex-opt-${qi}-${oi}">
+          <input type="checkbox" name="ex-q-${qi}" value="${oi}">
+          <span>${esc(opt)}</span>
+        </label>
+      `).join("");
+      return `<div class="exam-q-card"><h4>Q${qi+1}. ${esc(q.question || q.q || "")}</h4>${opts}</div>`;
+    }).join("");
+  }
+
+  // Démarrer le minuteur de 60 minutes (3600 secondes)
+  clearInterval(examTimer);
+  examSecRestantes = 60 * 60;
+  const disp = document.getElementById("exam-timer-display");
+  disp.classList.remove("urgent");
+  majTimerAffichage();
+
+  examTimer = setInterval(() => {
+    examSecRestantes--;
+    majTimerAffichage();
+    if(examSecRestantes === 300) disp.classList.add("urgent");
+    if(examSecRestantes <= 0){
+      clearInterval(examTimer);
+      terminerExamen(true);
+    }
+  }, 1000);
+}
+
+function majTimerAffichage(){
+  const m = Math.floor(examSecRestantes / 60);
+  const s = examSecRestantes % 60;
+  document.getElementById("exam-timer-display").textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function terminerExamen(parTempsEcoule){
+  if(examTermine) return;
+  examTermine = true;
+  clearInterval(examTimer);
+
+  let bonnes = 0;
+  const total = examQuestionsActuelles.length;
+
+  examQuestionsActuelles.forEach((q, qi) => {
+    const cochees = Array.from(document.querySelectorAll(`input[name="ex-q-${qi}"]:checked`)).map(el => Number(el.value));
+    const attendues = Array.isArray(q.reponses) ? q.reponses : (Array.isArray(q.correct) ? q.correct : [Number(q.reponse ?? q.answer ?? 0)]);
+
+    const estJuste = cochees.length === attendues.length && attendues.every(v => cochees.includes(v));
+    if(estJuste) bonnes++;
+
+    // Bloquer les cases et afficher la correction
+    document.querySelectorAll(`input[name="ex-q-${qi}"]`).forEach(el => {
+      el.disabled = true;
+      const idx = Number(el.value);
+      const lbl = document.getElementById(`ex-opt-${qi}-${idx}`);
+      if(attendues.includes(idx)) lbl.classList.add("good");
+      else if(cochees.includes(idx)) lbl.classList.add("bad");
+    });
+  });
+
+  // Calcul du score sur 50
+  const scoreSur50 = total > 0 ? Math.round((bonnes / total) * 50) : 0;
+
+  if(parTempsEcoule){
+    alert(`⏰ Le temps est fini (1h00 écoulée) !\n\nTon score final est de : ${scoreSur50} / 50`);
+  }
+
+  document.getElementById("btn-submit-exam").classList.add("hidden");
+  const banner = document.getElementById("exam-result-banner");
+  banner.classList.remove("hidden");
+  document.getElementById("exam-result-title").textContent = parTempsEcoule ? "⏰ Temps écoulé ! Examen terminé" : "✅ Examen terminé";
+  document.getElementById("exam-score-50").textContent = scoreSur50;
+  document.getElementById("exam-result-msg").textContent = `Tu as répondu correctement à ${bonnes} question(s) sur ${total}.`;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Enregistrer l'examen dans Supabase (gagner_points)
+  if(examActuelObj && typeof gagnerPoints === "function"){
+    gagnerPoints("examen", examActuelObj.id);
+  }
+}
+
+function quitterExamen(){
+  clearInterval(examTimer);
+  goDash();
+}
+
+// ===== Supabase =====
 const sb = supabase.createClient("https://eytlvxvxdpdmzcylulyt.supabase.co", "sb_publishable_byxtr7YTOr5cktvGirEPFw_ejaHi6UY");
 let user = null, profil = null, mode = "login";
 function setMsg(t, ok){ const m=document.getElementById("auth-msg"); m.textContent=t||""; m.classList.toggle("ok", !!ok); }
@@ -347,10 +491,10 @@ async function submitAuth(){
 async function lireProfil(id){ return sb.from("profiles").select("nom,annee,faculte").eq("id",id).maybeSingle(); }
 async function ensureProfile(u){
   let r=await lireProfil(u.id);
-  if(r.error || !r.data){ await new Promise(t=>setTimeout(t,700)); r=await lireProfil(u.id); } // 2e essai avant de conclure
-  if(r.error){ console.error("Profil :", r.error.message); return null; } // erreur : on ne devine pas
+  if(r.error || !r.data){ await new Promise(t=>setTimeout(t,700)); r=await lireProfil(u.id); }
+  if(r.error){ console.error("Profil :", r.error.message); return null; }
   if(r.data) return r.data;
-  const meta=u.user_metadata||{}; // vrai nouveau compte : aucun profil encore
+  const meta=u.user_metadata||{};
   const ins=await sb.from("profiles").insert({id:u.id,nom:meta.nom||"Étudiant",annee:meta.annee||"P1"}).select("nom,annee,faculte").single();
   if(ins.error){ console.error("Profil non créé :", ins.error.message); return null; }
   return ins.data;
@@ -365,8 +509,8 @@ async function onSession(session){
   chargerScore();
 }
 sb.auth.onAuthStateChange((evt,session)=>{ setTimeout(()=>{ onSession(session); if(evt==="PASSWORD_RECOVERY") openReset(); },0); });
-function showLogin(){ ["page-dash","page-module","page-faculte"].forEach(id=>document.getElementById(id).classList.add("hidden")); document.getElementById("page-login").classList.remove("hidden"); }
-function showDash(){ if(!user) return; if(profil && !profil.faculte){ showFaculte(); return; } ["page-login","page-module","page-faculte"].forEach(id=>document.getElementById(id).classList.add("hidden")); document.getElementById("page-dash").classList.remove("hidden"); const f=profil&&FAC[profil.faculte]; if(f) document.getElementById("badge-fac").textContent="Étudiants de la "+f.court+" · "+f.ville+" • S1"; document.getElementById("logout-btn").textContent="Déconnexion"+(profil?" ("+profil.nom+")":""); }
+function showLogin(){ ["page-dash","page-module","page-faculte","page-examen"].forEach(id=>document.getElementById(id).classList.add("hidden")); document.getElementById("page-login").classList.remove("hidden"); }
+function showDash(){ if(!user) return; if(profil && !profil.faculte){ showFaculte(); return; } ["page-login","page-module","page-faculte","page-examen"].forEach(id=>document.getElementById(id).classList.add("hidden")); document.getElementById("page-dash").classList.remove("hidden"); const f=profil&&FAC[profil.faculte]; if(f) document.getElementById("badge-fac").textContent="Étudiants de la "+f.court+" · "+f.ville+" • S1"; document.getElementById("logout-btn").textContent="Déconnexion"+(profil?" ("+profil.nom+")":""); }
 async function logout(){ await sb.auth.signOut(); }
 function openModule(nom){ document.getElementById('page-dash').classList.add('hidden'); document.getElementById('page-module').classList.remove('hidden'); document.getElementById('titre-module').innerText=nom; }
 function goDash(){ showDash(); }
@@ -497,7 +641,7 @@ function closeWall(){ document.getElementById("wall-modal").classList.add("hidde
 const FAC={fmpc:{court:"FMPC",ville:"Casablanca"},fmps:{court:"FMPS",ville:"Settat"}};
 let facChoisie=null;
 function showFaculte(){
-  ["page-login","page-dash","page-module"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+  ["page-login","page-dash","page-module","page-examen"].forEach(id=>document.getElementById(id).classList.add("hidden"));
   document.getElementById("page-faculte").classList.remove("hidden");
 }
 function choisirFac(c){
@@ -553,6 +697,5 @@ function closeScore(){ document.getElementById("score-modal").classList.add("hid
 </script>
 <script src="qcm.js"></script>
 <script src="activite.js"></script>
-<script src="Muniteur.js"></script>
 </body>
 </html>
