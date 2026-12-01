@@ -1,6 +1,4 @@
 // ===== qcm.js : les questions + les pages "cours" et "QCM" =====
-// Pour ajouter une question : copie un bloc { id:..., texte:..., options:[...] } dans "questions".
-// Pour ajouter un cours (partie) : copie un bloc { id:..., titre:..., questions:[...] } dans "cours".
 const MODULES_QCM = {
   "Anatomie 1": { id:"anat1", couleur:"#ef4444", cours:[
     { id:"cage-thoracique", titre:"Cage thoracique", questions:[
@@ -11,7 +9,8 @@ const MODULES_QCM = {
         { t:"La carène", ok:true, exp:"Éperon situé à la division de la trachée en deux bronches principales, vers T4-T5." },
         { t:"L’isthme", ok:false, exp:"Désigne un rétrécissement (par exemple l’isthme de la thyroïde), pas la bifurcation trachéale." }
       ]}
-    ,{ id:"appareil-respiratoire", titre:"Appareil respiratoire", questions:[
+    ]},
+    { id:"appareil-respiratoire", titre:"Appareil respiratoire", questions:[
       { id:"q2", texte:"À quel niveau se projette la trachée en arrière ?", options:[
         { t:"De C4 à Th2.", ok:false, exp:"" },
         { t:"De C5 à Th3.", ok:false, exp:"" },
@@ -356,7 +355,6 @@ const MODULES_QCM = {
         { t:"En avant d'elle passe le tronc veineux brachio-céphalique.", ok:false, exp:"" }
       ]}
     ]}
-    ]}
   ]}
 };
 
@@ -411,8 +409,11 @@ async function fait(mod){
 
 // ----- page du module (liste des cours) -----
 function openModule(nom){
-  document.getElementById("page-dash").classList.add("hidden");
-  $m().classList.remove("hidden");
+  if(typeof afficherPage === "function") afficherPage("page-module");
+  else {
+    document.getElementById("page-dash").classList.add("hidden");
+    $m().classList.remove("hidden");
+  }
   rendreModule(nom);
 }
 async function rendreModule(nom){
@@ -480,9 +481,12 @@ function valider(){
   if(QS.sel.size===0){ alert("Choisis au moins une réponse."); return; }
   const q=QS.c.questions[QS.idx];
   const bonnes=q.options.map((o,i)=>o.ok?i:-1).filter(i=>i>=0);
-  if(bonnes.length===QS.sel.size && bonnes.every(i=>QS.sel.has(i))) QS.score++;
+  const estJuste = bonnes.length===QS.sel.size && bonnes.every(i=>QS.sel.has(i));
+  if(estJuste){
+    QS.score++;
+    if(typeof gagnerPoints==="function" && user) gagnerPoints("qcm",refQ(QS.mod,QS.c,q));
+  }
   QS.valide=true;
-  if(typeof gagnerPoints==="function" && user) gagnerPoints("qcm",refQ(QS.mod,QS.c,q)); // +1 point (une seule fois par question)
   rendreQuestion();
 }
 function suivant(){
