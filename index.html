@@ -184,9 +184,8 @@ input:disabled { opacity:.6; cursor:not-allowed; }
   </div></div>
   <div style="text-align:center; margin-top:20px;"><button id="logout-btn" onclick="logout()" style="background:none; border:none; color:var(--muted); cursor:pointer;">Déconnexion</button></div>
 </div>
-
 <div id="page-module" class="hidden">
-  <div class="card"><h2 id="titre-module">Anatomie 1</h2><p style="color:var(--muted); margin:8px 0;">Cours, QCMs et Résumés</p><button class="btn" onclick="alert('QCMs disponibles prochainement !')">🎯 Commencer les QCMs</button><button class="btn" onclick="alert('Résumés disponibles prochainement !')" style="background:var(--btn2); color:var(--text);">📝 Voir les Résumés</button><button class="btn" onclick="goDash()" style="background:var(--btn2); color:var(--text);">← Retour au Dashboard</button></div>
+  <div class="card"><h2 id="titre-module">Anatomie 1</h2><p style="color:var(--muted); margin:8px 0;">Cours, QCMs et Résumés</p><button class="btn" onclick="ouvrirQCM()">🎯 Commencer les QCMs</button><button class="btn" onclick="alert('Résumés disponibles prochainement !')" style="background:var(--btn2); color:var(--text);">📝 Voir les Résumés</button><button class="btn" onclick="goDash()" style="background:var(--btn2); color:var(--text);">← Retour au Dashboard</button></div>
 </div>
 <!-- ===== PAGE WAITING ROOM (FORUM / CHAT) ===== -->
 <div id="page-waiting" class="hidden" style="max-width:650px; margin:0 auto;">
