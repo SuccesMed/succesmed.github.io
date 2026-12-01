@@ -180,7 +180,7 @@ input:disabled { opacity:.6; cursor:not-allowed; }
   <div class="col-right">
   <div class="exam-head"><h2 class="sec" style="margin:0;">🏆 Classement</h2><a href="#" onclick="openScore(); return false;">Voir tout →</a></div>
   <div class="exam-box"><div class="label" id="my-score-line">Ton score : 0 pt</div><div id="top-list"></div></div>
-  <div class="card"><h2>Waiting Room 💬</h2><p style="color:var(--muted); font-size:14px; margin:6px 0;">Bientôt en Step 2...</p><button class="btn" style="background:var(--btn2); color:var(--text);" onclick="alert('Waiting Room disponible très bientôt !')">Voir le Waiting Room</button></div>
+  <div class="card"><h2>Waiting Room 💬</h2><p style="color:var(--muted); font-size:14px; margin:6px 0;">Bientôt en Step 2...</p><button class="btn" style="background:var(--btn2); color:var(--text);" onclick="openWaitingRoom()">Voir le Waiting Room</button></div>
   </div></div>
   <div style="text-align:center; margin-top:20px;"><button id="logout-btn" onclick="logout()" style="background:none; border:none; color:var(--muted); cursor:pointer;">Déconnexion</button></div>
 </div>
@@ -188,7 +188,21 @@ input:disabled { opacity:.6; cursor:not-allowed; }
 <div id="page-module" class="hidden">
   <div class="card"><h2 id="titre-module">Anatomie 1</h2><p style="color:var(--muted); margin:8px 0;">Cours, QCMs et Résumés</p><button class="btn" onclick="alert('QCMs disponibles prochainement !')">🎯 Commencer les QCMs</button><button class="btn" onclick="alert('Résumés disponibles prochainement !')" style="background:var(--btn2); color:var(--text);">📝 Voir les Résumés</button><button class="btn" onclick="goDash()" style="background:var(--btn2); color:var(--text);">← Retour au Dashboard</button></div>
 </div>
-
+<!-- ===== PAGE WAITING ROOM (FORUM / CHAT) ===== -->
+<div id="page-waiting" class="hidden" style="max-width:650px; margin:0 auto;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+    <h2>💬 Waiting Room</h2>
+    <button class="btn-start" onclick="goDash()">← Retour</button>
+  </div>
+  <p class="small-note">Pose tes questions aux autres étudiants de la FMPC et de la FMPS.</p>
+  <div id="wr-messages" class="card" style="max-height:420px; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px;">
+    <p class="small-note">Chargement des messages...</p>
+  </div>
+  <div style="display:flex; gap:8px; margin-top:12px;">
+    <input id="wr-input" type="text" placeholder="Écris ta question ou ton message..." maxlength="500" style="margin:0;" onkeydown="if(event.key==='Enter')envoyerMessageWR()">
+    <button id="wr-send-btn" class="btn" style="width:auto; padding:0 20px; margin:0;" onclick="envoyerMessageWR()">Envoyer</button>
+  </div>
+</div>
 <!-- ===== PAGE EXAMEN AVEC MINUTEUR 60 MIN & SCORE SUR 50 ===== -->
 <div id="page-examen" class="hidden">
   <div class="timer-bar">
@@ -692,7 +706,50 @@ async function saveReset(){
   }catch(e){ msg.textContent="Problème de connexion. Vérifie ton internet."; }
   finally{ btn.disabled=false; }
 }
-function openScore(){ document.getElementById("score-modal").classList.remove("hidden"); chargerScore(); }
+// ===== WAITING ROOM =====
+async function openWaitingRoom(){
+  ["page-login","page-dash","page-module","page-faculte","page-examen"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+  document.getElementById("page-waiting").classList.remove("hidden");
+  await chargerMessagesWR();
+}
+async function chargerMessagesWR(){
+  const box = document.getElementById("wr-messages");
+  const { data, error } = await sb.from("waiting_room").select("*").order("created_at", { ascending: true }).limit(100);
+  if(error){ box.innerHTML = '<p class="small-note">Erreur de chargement des messages.</p>'; return; }
+  if(!data || data.length === 0){ box.innerHTML = '<p class="small-note">Aucun message pour le moment. Lance la discussion !</p>'; return; }
+  box.innerHTML = data.map(m => {
+    const moi = user && m.user_id === user.id;
+    const fac = m.faculte ? ` · ${esc(m.faculte).toUpperCase()}` : "";
+    const heure = new Date(m.created_at).toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit" });
+    return `<div style="background:${moi ? 'var(--hover)' : 'var(--input)'}; border:1px solid var(--line); padding:10px 14px; border-radius:14px;">
+      <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+        <b style="color:var(--accent);">${esc(m.nom)}${fac}${moi ? ' (toi)' : ''}</b>
+        <span style="color:var(--muted);">${heure}</span>
+      </div>
+      <div style="font-size:14px; line-height:1.4; word-break:break-word;">${esc(m.message)}</div>
+    </div>`;
+  }).join("");
+  box.scrollTop = box.scrollHeight;
+}
+async function envoyerMessageWR(){
+  const inp = document.getElementById("wr-input");
+  const btn = document.getElementById("wr-send-btn");
+  const txt = inp.value.trim();
+  if(!txt || !user || !profil) return;
+  btn.disabled = true;
+  const { error } = await sb.from("waiting_room").insert({
+    user_id: user.id,
+    nom: profil.nom || "Étudiant",
+    faculte: profil.faculte || "",
+    message: txt
+  });
+  btn.disabled = false;
+  if(error){ alert("Impossible d'envoyer le message : " + error.message); return; }
+  inp.value = "";
+  await chargerMessagesWR();
+}
+  function openScore(){ document.getElementById("score-modal").classList.remove("hidden"); chargerScore(); }
+  function openScore(){ document.getElementById("score-modal").classList.remove("hidden"); chargerScore(); }
 function closeScore(){ document.getElementById("score-modal").classList.add("hidden"); }
 </script>
 <script src="qcm.js"></script>
