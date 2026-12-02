@@ -365,7 +365,6 @@ input:disabled { opacity:.6; cursor:not-allowed; }
 <!-- ===== SCRIPTS ===== -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="qcm.js"></script>
-<script src="activite.js"></script>
 <script>
 const ALL_PAGES = ["page-login","page-attente","page-faculte","page-dash","page-module","page-qcm","page-waiting","page-examen"];
 function afficherPage(pageId){
@@ -478,13 +477,13 @@ function afficherQCMCours(){
     const opts = (q.options || q.choix || []).map((opt, oi) => `
       <label class="exam-opt" id="qcm-opt-${qi}-${oi}">
         <input type="checkbox" name="qcm-q-${qi}" value="${oi}">
-        <span>${esc(opt)}</span>
+        <span>${esc(qOpt(opt))}</span>
       </label>
     `).join("");
 
     return `
       <div class="exam-q-card" id="qcm-card-${qi}">
-        <h4>Q${qi+1}. ${esc(q.question || q.q || "")}</h4>
+        <h4>Q${qi+1}. ${esc(qTexte(q))}</h4>
         ${opts}
         <button id="qcm-btn-${qi}" class="btn" style="margin-top:12px; padding:10px; font-size:14px;" onclick="validerUneQCM(${idx}, ${qi})">Vérifier la réponse</button>
         <p id="qcm-fb-${qi}" class="small-note" style="margin-top:8px;"></p>
@@ -496,7 +495,7 @@ function afficherQCMCours(){
 function validerUneQCM(coursIdx, qi){
   const q = MODULES_QCM[moduleActuelQCM].cours[coursIdx].questions[qi];
   const cochees = Array.from(document.querySelectorAll(`input[name="qcm-q-${qi}"]:checked`)).map(el => Number(el.value));
-  const attendues = Array.isArray(q.reponses) ? q.reponses : (Array.isArray(q.correct) ? q.correct : [Number(q.reponse ?? q.answer ?? 0)]);
+  const attendues = qBonnes(q);
 
   if(cochees.length === 0){
     const fb = document.getElementById(`qcm-fb-${qi}`);
@@ -538,6 +537,13 @@ let examQuestionsActuelles = [];
 let examActuelObj = null;
 let examTermine = false;
 
+function qTexte(q){ return q.texte || q.question || q.q || ""; }
+function qOpt(o){ return typeof o === "string" ? o : (o && o.t) || ""; }
+function qBonnes(q){
+  if(Array.isArray(q.options) && q.options.some(o => o && typeof o === "object")) return q.options.map((o,i)=>o.ok?i:-1).filter(i=>i>=0);
+  return Array.isArray(q.reponses) ? q.reponses : (Array.isArray(q.correct) ? q.correct : [Number(q.reponse ?? q.answer ?? 0)]);
+}
+
 function lancerExamen(idx){
   const ex = examens[idx];
   if(!ex) return;
@@ -565,10 +571,10 @@ function lancerExamen(idx){
       const opts = (q.options || q.choix || []).map((opt, oi) => `
         <label class="exam-opt" id="ex-opt-${qi}-${oi}">
           <input type="checkbox" name="ex-q-${qi}" value="${oi}">
-          <span>${esc(opt)}</span>
+          <span>${esc(qOpt(opt))}</span>
         </label>
       `).join("");
-      return `<div class="exam-q-card"><h4>Q${qi+1}. ${esc(q.question || q.q || "")}</h4>${opts}</div>`;
+      return `<div class="exam-q-card"><h4>Q${qi+1}. ${esc(qTexte(q))}</h4>${opts}</div>`;
     }).join("");
   }
 
@@ -605,7 +611,7 @@ function terminerExamen(parTempsEcoule){
 
   examQuestionsActuelles.forEach((q, qi) => {
     const cochees = Array.from(document.querySelectorAll(`input[name="ex-q-${qi}"]:checked`)).map(el => Number(el.value));
-    const attendues = Array.isArray(q.reponses) ? q.reponses : (Array.isArray(q.correct) ? q.correct : [Number(q.reponse ?? q.answer ?? 0)]);
+    const attendues = qBonnes(q);
 
     const estJuste = cochees.length === attendues.length && attendues.every(v => cochees.includes(v));
     if(estJuste) bonnes++;
@@ -699,15 +705,16 @@ async function submitAuth(){
   } catch(e){ setMsg("Problème de connexion. Vérifie ton internet."); }
   finally { btn.disabled=false; }
 }
+let erreurProfil="";
 async function lireProfil(id){ return sb.from("profiles").select("nom,annee,faculte,actif").eq("id",id).maybeSingle(); }
 async function ensureProfile(u){
   let r=await lireProfil(u.id);
   if(r.error || !r.data){ await new Promise(t=>setTimeout(t,700)); r=await lireProfil(u.id); }
-  if(r.error){ console.error("Profil :", r.error.message); return null; }
+  if(r.error){ console.error("Profil :", r.error.message); erreurProfil=r.error.message; return null; }
   if(r.data) return r.data;
   const meta=u.user_metadata||{};
   const ins=await sb.from("profiles").insert({id:u.id,nom:meta.nom||"Étudiant",annee:meta.annee||"P1"}).select("nom,annee,faculte,actif").single();
-  if(ins.error){ console.error("Profil non créé :", ins.error.message); return null; }
+  if(ins.error){ console.error("Profil non créé :", ins.error.message); erreurProfil=ins.error.message; return null; }
   return ins.data;
 }
 async function onSession(session){
@@ -715,7 +722,7 @@ async function onSession(session){
   if(!session){ user=null; profil=null; showLogin(); return; }
   user=session.user;
   profil=await ensureProfile(user);
-  if(!profil){ user=null; showLogin(); setMsg("Impossible de charger ton profil. Vérifie ta connexion puis réessaie."); return; }
+  if(!profil){ user=null; showLogin(); setMsg("Impossible de charger ton profil. Détail : "+(erreurProfil||"inconnu")); return; }
   showDash();
   chargerScore();
 }
@@ -746,10 +753,6 @@ async function verifierActivation(){
   }catch(e){ m.textContent="Problème de connexion. Vérifie ton internet."; }
 }
 async function logout(){ await sb.auth.signOut(); }
-function openModule(nom){
-  afficherPage("page-module");
-  document.getElementById('titre-module').innerText=nom;
-}
 function goDash(){ showDash(); }
 
 function toggleMenu(){ document.getElementById('side-menu').classList.toggle('hidden'); }
@@ -976,5 +979,6 @@ async function envoyerMessageWR(){
 function openScore(){ document.getElementById("score-modal").classList.remove("hidden"); chargerScore(); }
 function closeScore(){ document.getElementById("score-modal").classList.add("hidden"); }
 </script>
+<script src="activite.js"></script>
 </body>
 </html>
